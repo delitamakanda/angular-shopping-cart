@@ -58,6 +58,7 @@ Node/npm versions are pinned in `package.json` `engines` (Node 24.15.0, npm 11.1
 ### Build tooling notes
 - Uses the new `@angular/build:application` / `@angular/build:unit-test` esbuild-based builders (Angular 22), not the legacy webpack/Karma builders — despite `karma`/`jasmine-core` still listed in `devDependencies`, the active test runner is Vitest.
 - PWA/service worker: `ngsw-config.json`, only registered in non-dev builds (`registerWhenStable:30000`).
+- Static hosting (Cloudflare Pages / Netlify): `public/_redirects` (SPA fallback) and `public/_headers` (cache rules) are copied to the build root; `netlify.toml` holds build command, publish dir and Node 24. See README « Déploiement ».
 - Angular Material theme: `@angular/material/prebuilt-themes/magenta-violet.css`; `notyf` is used for toast notifications outside Angular Material.
 
 ## Agentic workflow (GitHub Actions)
