@@ -10,6 +10,7 @@ An Angular 22 demo application that showcases a complete shopping experience wit
 - [Available scripts](#available-scripts)
 - [Project structure](#project-structure)
 - [Configuration](#configuration)
+- [Déploiement](#déploiement)
 - [Troubleshooting](#troubleshooting)
 
 ## Features
@@ -73,6 +74,40 @@ src/
 ## Configuration
 - API endpoints are defined in `src/environments/environment*.ts`. Update `apiUrl` to point at your own backend service.
 - Service worker behaviour can be tweaked in `ngsw-config.json` before running a production build.
+
+## Déploiement
+L'application est un SPA statique : un hébergeur de fichiers statiques relié à GitHub suffit (pas de serveur applicatif). La configuration du dépôt fonctionne avec **Cloudflare Pages** (recommandé) et **Netlify**.
+
+Fichiers fournis :
+- `public/_redirects` : fallback SPA (`/* /index.html 200`), sans masquer les fichiers existants.
+- `public/_headers` : `Cache-Control: no-cache` pour `ngsw.json`, `ngsw-worker.js` et `index.html`, cache long `immutable` pour les fichiers hachés (`main-*.js`, `chunk-*.js`, `polyfills-*.js`, `styles-*.css`).
+- `netlify.toml` : commande de build, dossier publié et Node 24 pour Netlify.
+
+### Cloudflare Pages
+1. Dans le tableau de bord Cloudflare : *Workers & Pages* → *Create* → *Pages* → *Connect to Git*, puis autoriser GitHub et choisir ce dépôt.
+2. Branche de production : `main`.
+3. Paramètres de build :
+   - Framework preset : `None`
+   - Build command : `npm run build`
+   - Build output directory : `dist/angular-shopping-cart/browser`
+   - Variable d'environnement `NODE_VERSION` = `24`
+4. Lancer le déploiement : chaque push sur `main` redéploie le site.
+
+### Netlify
+1. *Add new site* → *Import an existing project* → GitHub, puis choisir ce dépôt.
+2. Les paramètres sont lus depuis `netlify.toml` (build `npm run build`, publication `dist/angular-shopping-cart/browser`, Node 24) : rien à saisir.
+3. Lancer le déploiement.
+
+### Prévisualisation par pull request
+Cloudflare Pages et Netlify créent automatiquement un déploiement d'aperçu (URL dédiée, commentée sur la PR) pour chaque pull request ou branche, sans configuration supplémentaire.
+
+### Variables nécessaires
+Aucune, hormis `NODE_VERSION=24` sur Cloudflare Pages. L'URL de l'API est définie dans le code. Aucun secret n'est requis.
+
+### Points de vigilance
+- L'API (`https://merchstoreapi.applikuapp.com/api`) doit autoriser en CORS l'origine du nouveau domaine : à vérifier côté backend.
+- Le build par défaut n'est pas localisé : le fallback vise `/index.html`. Un déploiement `--localize` demanderait des redirections par locale.
+- Le workflow Azure Static Web Apps existant n'est pas modifié.
 
 ## Troubleshooting
 - **Angular CLI command not found**: ensure you run scripts with `npm run ...` so the local CLI binary is used.
